@@ -1,0 +1,58 @@
+modules:
+  webtrigger:
+    - key: first-boot
+      function: first-boot-fn
+      response:
+        type: dynamic
+  jira:issuePanel:
+    - key: install-panel
+      resource: panel
+      resolver:
+        function: panel-resolver
+      render: native
+      title: Proof of install
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: install-checker
+      name: Install checker
+      description: Answers questions about field installs and which ones the devices have confirmed.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - Which installs from the last 7 days have no device record?
+        - Which installer has the most jobs waiting on first boot?
+      actions:
+        - list-installs
+  action:
+    - key: list-installs
+      name: List installs
+      function: list-installs-fn
+      actionVerb: GET
+      description: Lists install tickets from the last N days with their device record status and installer.
+      inputs:
+        days:
+          title: Days
+          type: integer
+          required: false
+          description: How many days back to look. Defaults to 7.
+  function:
+    - key: first-boot-fn
+      handler: webtrigger.run
+    - key: panel-resolver
+      handler: panel.handler
+    - key: list-installs-fn
+      handler: rovo.listInstalls
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: agent-prompt
+    path: src/agent
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user

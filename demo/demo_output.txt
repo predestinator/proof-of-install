@@ -1,0 +1,57 @@
+1. Office links device PUMP-0007 to SR-12 in the issue panel
+  { ok: true }
+
+2. Someone tries to close the job from a laptop with a made-up record
+  {
+  ok: false,
+  status: 401,
+  reason: 'signature does not match device key'
+}
+
+3. Device powers up at the site with the pump on its line
+  [jira] comment on SR-12: Device PUMP-0007 booted at the site on 2026-12-14T11:06:40.000Z (firmware pumpctl-1.4.2, drawing 2140 mA). Signature checked against the key registered for this job.
+  [jira] SR-12 -> Installed, verified
+  { ok: true, status: 200, moved: true }
+
+4. It reboots after a power cut and reports again
+  { ok: false, status: 409, reason: 'first boot already recorded' }
+
+5. Rovo agent asks: what's still open this week?
+{
+  "days": 7,
+  "installs": [
+    {
+      "key": "SR-12",
+      "summary": "Pump controller, ground tank",
+      "installer": "Ganesh",
+      "state": "verified",
+      "bootedAt": "2026-12-14T11:06:40.000Z"
+    },
+    {
+      "key": "SR-14",
+      "summary": "Porch bulb",
+      "installer": "Ganesh",
+      "state": "waiting for first boot",
+      "bootedAt": null
+    },
+    {
+      "key": "SR-15",
+      "summary": "Overhead tank float switch",
+      "installer": "Imran",
+      "state": "no device registered",
+      "bootedAt": null
+    }
+  ],
+  "byInstaller": {
+    "Ganesh": {
+      "verified": 1,
+      "waiting": 1,
+      "noDevice": 0
+    },
+    "Imran": {
+      "verified": 0,
+      "waiting": 0,
+      "noDevice": 1
+    }
+  }
+}
